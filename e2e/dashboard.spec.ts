@@ -58,6 +58,8 @@ test.describe("accessibility and motion", () => {
       await page.goto(path);
       const h1 = page.getByRole("heading", { level: 1 });
       await expect(h1).toBeVisible();
+      // Under load an entrance can still be on its last frame; measure once nothing is animating.
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
       const minOpacity = await h1.evaluate((el) => {
         let node: Element | null = el;
         let min = 1;
