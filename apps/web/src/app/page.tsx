@@ -94,11 +94,11 @@ export default function Landing() {
             </ul>
           </div>
 
-          <div
-            className="hero-visual mx-auto mt-16 max-w-[1120px]"
-            role="img"
-            aria-label="The review screen: two pages of a client's October report beside the review panel, with the findings, the account manager's note and the Approve button."
-          >
+          <figure className="hero-visual mx-auto mt-16 max-w-[1120px]">
+            <figcaption className="sr-only">
+              The review screen: two pages of a client&apos;s October report beside the review panel, with the findings, the account manager&apos;s note and the Approve button.
+            </figcaption>
+            <div aria-hidden>
             {/* Phones get a narrower composition (one page and the panel) so the shot stays legible. */}
             <FitToWidth width={shotWidth(1)} height={SHOT_H} className="sm:hidden">
               <div className="settle">
@@ -110,7 +110,8 @@ export default function Landing() {
                 <ProductShot pages={2} input={input} findings={row.report.findings} contact={row.client.contact.name} />
               </div>
             </FitToWidth>
-          </div>
+            </div>
+          </figure>
         </section>
 
         <Section id="problem" labelledBy="problem-heading">
