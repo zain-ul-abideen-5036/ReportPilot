@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
  */
 
 const PAGES = [
-  "/", "/sign-in", "/dashboard", "/reports", "/reports/site_harlow", "/clients", "/clients/cli_harlow", "/clients/new",
+  "/", "/privacy", "/terms", "/sign-in", "/dashboard", "/reports", "/reports/site_harlow", "/clients", "/clients/cli_harlow", "/clients/new",
   "/alerts", "/pipeline", "/outbox", "/settings",
 ];
 
