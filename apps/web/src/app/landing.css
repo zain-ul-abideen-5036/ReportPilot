@@ -1,0 +1,172 @@
+/*
+ * Landing page design system. Everything is scoped under .lp so the
+ * dashboard keeps its own type and colour.
+ *
+ * Rules this file encodes:
+ *  - One typeface (Geist), Geist Mono only for figures. No italics, nothing above semibold.
+ *  - Every text element uses a named style below, built on Tailwind's type scale.
+ *  - Spacing comes only from 0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 px.
+ *  - Backgrounds are flat. The one gradient is the hero heading's text.
+ *  - Motion uses one decelerating curve and animates transform and opacity only.
+ */
+
+.lp {
+  --lp-bg: #ffffff;
+  --lp-surface: #f7f7f5;
+  --lp-raised: #ffffff;
+  --lp-ink: #0a0a0a;
+  --lp-ink-2: #3f3f46;
+  --lp-ink-3: #5c5c66;
+  --lp-line: #e6e6e1;
+  --lp-line-strong: #d4d4cd;
+  --lp-brand: #1d4a3c;
+  --lp-brand-hover: #163a2f;
+  --lp-brand-soft: #e3ece6;
+  --lp-good: #2d7450;
+  --lp-watch: #8c5c12;
+  --lp-act: #a63a2c;
+  --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lp-shadow: 0 0 0 1px rgb(10 10 10 / 0.06), 0 1px 2px rgb(10 10 10 / 0.04), 0 12px 32px -16px rgb(10 10 10 / 0.18);
+  --lp-shadow-lifted: 0 0 0 1px rgb(10 10 10 / 0.06), 0 2px 4px rgb(10 10 10 / 0.04), 0 32px 64px -32px rgb(10 10 10 / 0.32);
+
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lp :where(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+.lp :where(p, li, dd) { text-wrap: pretty; }
+.lp :where(em, i) { font-style: normal; }
+.lp .font-mono { font-family: var(--font-geist-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+/* Named text styles (sizes and line heights from Tailwind's scale). */
+.lp .heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+.lp .heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em; }
+.lp .heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.lp .heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.lp .heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.01em; }
+.lp .heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+.lp .title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+.lp .title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+.lp .title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.lp .title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.lp .title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+.lp .body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.lp .body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.lp .body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+.lp .body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.lp .body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.lp .body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+/* Body 7: added per the naming rule, for the hero subheading. */
+.lp .body-7 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 400; }
+.lp .button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+.lp .button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.lp .button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.lp .button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+.lp .caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.lp .caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+.lp .caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+.lp .caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+.lp .caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+
+/* Headings step down a level on small screens, staying on named styles. */
+@media (max-width: 767px) {
+  .lp .heading-1 { font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.02em; }
+  .lp .heading-2 { font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.015em; }
+  .lp .heading-3 { font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.015em; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lp .heading-1 { font-size: 3rem; line-height: 1; }
+  .lp .heading-2 { font-size: 2.25rem; line-height: 2.5rem; }
+}
+
+/* The hero heading: the only gradient on the page, and only on text. */
+.lp .hero-gradient {
+  background-image: linear-gradient(90deg, #000000, #666666);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Buttons: 8 px by 12 px padding, full state set. */
+.lp .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  transition: transform 300ms var(--lp-ease), background-color 300ms var(--lp-ease), box-shadow 300ms var(--lp-ease);
+}
+.lp .btn:active { transform: scale(0.98); }
+.lp .btn:focus-visible { outline: 2px solid var(--lp-brand); outline-offset: 2px; }
+.lp .btn-primary { background: var(--lp-brand); color: #ffffff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 24px -12px rgb(29 74 60 / 0.6); }
+.lp .btn-primary:hover { background: var(--lp-brand-hover); transform: translateY(-1px); }
+.lp .btn-secondary { background: var(--lp-raised); color: var(--lp-ink); box-shadow: inset 0 0 0 1px var(--lp-line-strong); }
+.lp .btn-secondary:hover { background: var(--lp-surface); transform: translateY(-1px); }
+.lp .btn .btn-arrow { transition: transform 300ms var(--lp-ease); }
+.lp .btn:hover .btn-arrow { transform: translateX(2px); }
+
+.lp .link { color: var(--lp-brand); text-decoration: underline; text-decoration-color: rgb(29 74 60 / 0.3); text-underline-offset: 4px; transition: text-decoration-color 300ms var(--lp-ease); }
+.lp .link:hover { text-decoration-color: currentColor; }
+.lp .link:focus-visible, .lp .nav-link:focus-visible, .lp summary:focus-visible { outline: 2px solid var(--lp-brand); outline-offset: 2px; border-radius: 4px; }
+
+/* Cards: borders all the way round, never one side. */
+.lp .card { background: var(--lp-raised); border: 1px solid var(--lp-line); border-radius: 24px; }
+.lp .card-shadow { box-shadow: var(--lp-shadow); border-color: transparent; }
+
+/* Scroll reveal: rise 32 px and fade in once, on the base curve. */
+.lp .reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms var(--lp-ease), transform 700ms var(--lp-ease); }
+.lp .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Fit to width: drawn at one design size, scaled by --fit. Before hydration --fit comes from these breakpoints. */
+.lp .fit-frame { --fit: 0.34; position: relative; width: 100%; }
+.lp .fit-inner { position: absolute; top: 0; left: 50%; transform: translateX(-50%) scale(var(--fit)); transform-origin: top center; }
+@media (min-width: 480px) { .lp .fit-frame { --fit: 0.42; } }
+@media (min-width: 640px) { .lp .fit-frame { --fit: 0.56; } }
+@media (min-width: 768px) { .lp .fit-frame { --fit: 0.68; } }
+@media (min-width: 1024px) { .lp .fit-frame { --fit: 0.9; } }
+@media (min-width: 1200px) { .lp .fit-frame { --fit: 1; } }
+
+/* Hero entrance and the product shot settling from a slight tilt. */
+@keyframes lp-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes lp-settle { from { opacity: 0; transform: perspective(1600px) rotateX(14deg) translateY(48px) scale(0.96); } to { opacity: 1; transform: perspective(1600px) rotateX(0) translateY(0) scale(1); } }
+.lp .rise { animation: lp-rise 800ms var(--lp-ease) both; }
+.lp .settle { animation: lp-settle 1200ms var(--lp-ease) 200ms both; transform-origin: 50% 0; }
+
+/* Tagline reveal: each word goes from muted to full ink in reading order. */
+.lp .tagline-word { opacity: 0.3; transition: opacity 500ms var(--lp-ease); }
+.lp .tagline-word.is-lit { opacity: 1; }
+
+/* Floating nav and the full height mobile menu. */
+.lp .nav-bar { background: rgb(255 255 255 / 0.72); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: var(--lp-shadow); }
+.lp .nav-link { color: var(--lp-ink-2); transition: color 300ms var(--lp-ease); }
+.lp .nav-link:hover, .lp .nav-link[aria-current="true"] { color: var(--lp-ink); }
+.lp .menu-panel { background: rgb(255 255 255 / 0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); opacity: 0; pointer-events: none; transition: opacity 500ms var(--lp-ease); }
+.lp .menu-panel.is-open { opacity: 1; pointer-events: auto; }
+.lp .menu-item { opacity: 0; transform: translateY(24px); transition: opacity 500ms var(--lp-ease), transform 500ms var(--lp-ease); }
+.lp .menu-panel.is-open .menu-item { opacity: 1; transform: none; }
+.lp .menu-line { transition: transform 500ms var(--lp-ease); transform-origin: center; }
+
+/* FAQ disclosure. */
+.lp details summary { list-style: none; cursor: pointer; }
+.lp details summary::-webkit-details-marker { display: none; }
+.lp details .faq-plus { transition: transform 500ms var(--lp-ease); }
+.lp details[open] .faq-plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .reveal, .lp .menu-item { transform: none; transition: opacity 300ms var(--lp-ease); }
+  .lp .rise, .lp .settle { animation: none; }
+  .lp .tagline-word { opacity: 1; transition: none; }
+  .lp .btn, .lp .btn:hover, .lp .btn .btn-arrow { transform: none; }
+}
+.lp .nav-bar .btn { border-radius: 8px; }
+
+/* The report pages here are small product shots; draw them even when the browser thinks they are off screen. */
+.lp .rp-page { content-visibility: visible; }
+
+/* The menu toggle is a mobile control; the bar has room for every link from 768 px. */
+@media (min-width: 768px) { .lp .menu-toggle { display: none; } }
