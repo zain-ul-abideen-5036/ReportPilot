@@ -1,170 +1,175 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle, TrendUp } from "@phosphor-icons/react/dist/ssr";
-import { formatInt, formatSignedPct } from "@reportpilot/core";
-import { LandingNav } from "@/components/landing/LandingNav";
-import { PageStack } from "@/components/landing/PageStack";
-import { Marquee } from "@/components/landing/Marquee";
-import { PipelineFlow } from "@/components/landing/PipelineFlow";
-import { Photo } from "@/components/landing/Photo";
-import { BeforeAfter, CaseStudy, Chapter, Figures, FinalCta, Stack, Trust } from "@/components/landing/Sections";
-import { Logo } from "@/components/shell/Logo";
-import { ReportDocument } from "@reportpilot/report";
+import { ArrowRight, CurrencyGbp, Heartbeat, TestTube } from "@phosphor-icons/react/dist/ssr";
 import { sampleSite } from "@/lib/data";
+import { Nav } from "@/components/lp/Nav";
+import { Brand } from "@/components/lp/Brand";
+import { FitToWidth } from "@/components/lp/FitToWidth";
+import { ProductShot, SHOT_H, shotWidth } from "@/components/lp/ProductShot";
+import { RevealObserver } from "@/components/lp/Reveal";
+import { TaglineReveal } from "@/components/lp/TaglineReveal";
+import { Benefits, FAQ, Faq, FinalCta, HowItWorks, ProblemSolution, Proof, Section, SectionHead } from "@/components/lp/Sections";
+import "./landing.css";
 
+const TITLE = "ReportPilot: monthly client reports for web agencies";
+const DESCRIPTION =
+  "ReportPilot collects Search Console, PageSpeed and uptime for every client site, writes the findings in plain English and drafts a branded PDF for you to approve. Free to run on free tiers.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", siteName: "ReportPilot" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const PROOF = [
+  { icon: CurrencyGbp, text: "£0 a month on free tiers" },
+  { icon: Heartbeat, text: "Uptime checked every five minutes" },
+  { icon: TestTube, text: "162 automated tests on every change" },
+];
+
+/**
+ * The landing page: one offer (monthly client reports, drafted for you),
+ * one audience (web agencies on retainers), one action (open the demo).
+ * Built to the landing page design rules in landing.css.
+ */
 export default function Landing() {
   const { row, org, now } = sampleSite("site_harlow");
+  const vets = sampleSite("site_calder").row;
   const input = {
     report: row.report,
     narrative: row.narrative,
     org: { name: org.name, primary: org.primary, accent: org.accent, footer: org.footer, initials: "NF" },
     client: { name: row.client.name },
     preparedBy: row.manager.name,
+    managerNotes: row.notes || null,
     generatedAt: now.toISOString(),
   };
-  const s = row.report.search!;
-  const clicks = s.kpis.find((k) => k.key === "clicks")!;
-  const missed = s.lowCtr.reduce((n, p) => n + Math.max(0, p.missedClicks), 0);
-  const facts = [
-    { value: formatInt(clicks.value), label: `organic clicks, ${formatSignedPct(clicks.yoy.pct)} on last October` },
-    { value: String(s.strikingDistance.length), label: "keywords ranking 8–20, one push from page one" },
-    { value: formatInt(missed), label: "extra clicks a month if one page's title is fixed" },
-    { value: `${row.report.uptime!.summary.uptimePct.toFixed(2)}%`, label: "uptime, checked 8,928 times in the month" },
-  ];
+  const brandInput = { ...input, org: { ...input.org, name: "Halden & Moss", initials: "HM", primary: "#0b5cc4", accent: "#e8a33d" } };
+  const finding = vets.report.findings.find((f) => f.area === "reliability" && f.severity === "critical") ?? vets.report.findings[0];
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
 
   return (
-    <div className="grain min-h-dvh overflow-x-clip">
-      <LandingNav />
-      <main>
-        {/* Hero: fills one screen on desktop, sized by both width and height. */}
-        <section className="glow">
-          <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 md:gap-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-[clamp(1.5rem,5svh,4.5rem)]">
-            <div className="animate-enter">
-              <p className="inline-flex items-center gap-2 rounded-full bg-raised px-3 py-1 text-small text-ink-2 shadow-raised">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full rounded-full bg-good opacity-60 motion-safe:animate-ping" />
-                  <span className="relative inline-flex size-2 rounded-full bg-good" />
-                </span>
-                For web agencies with monthly retainers
-              </p>
-              <h1 className="mt-6 font-display text-[clamp(2.5rem,10.6vw,3.4rem)] leading-[0.98] font-normal tracking-[-0.036em] text-ink sm:text-[4.25rem] lg:mt-[clamp(1rem,3.2svh,1.75rem)] lg:text-[clamp(3.25rem,min(5.5vw,9.2svh),5.5rem)]">
-                The monthly report, <em className="text-gradient pr-1">written</em> before you start work.
-              </h1>
-              <p className="mt-6 max-w-[46ch] text-lead text-ink-2 sm:text-[1.125rem] sm:leading-[1.6] lg:mt-[clamp(1rem,3.2svh,1.75rem)] lg:max-w-[52ch]">
-                Every client gets a branded PDF on search, speed and uptime, with a plain-English summary of what changed and what to do next.
-                ReportPilot drafts it on the 3rd; you read it, add a line, and approve.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center lg:mt-[clamp(1.25rem,4svh,2.25rem)]">
-                <Link href="/demo" prefetch={false} className="press group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand bg-brand-hover px-6 text-body font-semibold text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_12px_28px_-12px_rgb(29_74_60/0.7)]">
-                  Open the demo<ArrowRight size={16} className="transition-transform duration-(--duration-fast) group-hover:translate-x-0.5" aria-hidden />
-                </Link>
-                <Link href={`/r/${row.shareToken}`} className="press inline-flex h-12 items-center justify-center rounded-full bg-raised px-6 text-body font-medium text-ink-2 hairline hover:text-ink">
-                  Read a sample report
-                </Link>
-              </div>
-              <p className="mt-6 text-small text-ink-3 lg:[@media(max-height:760px)]:hidden">Free to run · No accounts for your clients · Demo data, no sign-up</p>
+    <div className="lp min-h-dvh overflow-x-clip">
+      <noscript><style>{".lp .reveal{opacity:1;transform:none}"}</style></noscript>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <a href="#main" className="btn btn-secondary button-sm sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50">Skip to content</a>
+      <RevealObserver />
+      <Nav />
+
+      <main id="main">
+        {/* Hero */}
+        <section aria-labelledby="hero-heading" className="px-4 pt-32 md:px-6 md:pt-40">
+          <div className="mx-auto flex max-w-[880px] flex-col items-center text-center">
+            <p className="rise caption-1 inline-flex items-center gap-2 rounded-full bg-[color:var(--lp-surface)] px-3 py-1 text-[color:var(--lp-ink-2)]">
+              <span className="size-2 rounded-full bg-[color:var(--lp-good)]" aria-hidden />For web agencies on monthly retainers
+            </p>
+            <h1 id="hero-heading" className="rise heading-1 hero-gradient mt-6 max-w-[680px] pb-2" style={{ animationDelay: "60ms" }}>
+              <span className="block">Monthly client reports</span>
+              <span className="block">for web agencies,</span>
+              <span className="block">drafted before</span>
+              <span className="block">you start work</span>
+            </h1>
+            <p className="rise body-7 mt-6 max-w-[680px] text-[color:var(--lp-ink-2)]" style={{ animationDelay: "120ms" }}>
+              ReportPilot collects Search Console, PageSpeed and uptime for every client site, writes what changed in plain English and drafts a branded PDF.
+              You read it, add a note and approve.
+            </p>
+            <div className="rise mt-8 flex flex-col items-center gap-3" style={{ animationDelay: "180ms" }}>
+              <Link href="/demo" prefetch={false} className="btn btn-primary button-md">
+                Open the live demo<ArrowRight size={16} className="btn-arrow" aria-hidden />
+              </Link>
+              <p className="caption-5 text-[color:var(--lp-ink-3)]">No signup. Opens a sample agency with eight clients.</p>
             </div>
-
-            <div className="flex justify-center lg:justify-end">
-              <PageStack input={input}>
-                <div className="ring-gradient absolute top-[20%] left-0 flex items-center gap-3 rounded-xl px-4 py-3 shadow-sheet motion-safe:animate-[float_7s_ease-in-out_infinite]">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-good-soft text-good"><TrendUp size={18} weight="bold" /></span>
-                  <span>
-                    <span className="block text-micro text-ink-3">Organic clicks, year on year</span>
-                    <span className="block font-display text-title text-ink tnum">{formatSignedPct(clicks.yoy.pct)}</span>
-                  </span>
-                </div>
-                <div className="ring-gradient absolute right-0 bottom-[3%] flex items-center gap-2.5 rounded-xl px-4 py-3 shadow-sheet motion-safe:animate-[float_8s_ease-in-out_1.2s_infinite]">
-                  <CheckCircle size={20} weight="fill" className="text-accent" />
-                  <span className="text-small"><span className="font-semibold text-ink">Approved</span> <span className="text-ink-3">by {row.manager.name.split(" ")[0]} · 09:12</span></span>
-                </div>
-              </PageStack>
-            </div>
-          </div>
-        </section>
-
-        <Marquee />
-
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6"><Figures /></div>
-
-        <section className="mx-auto max-w-[1240px] px-4 py-24 sm:px-6 md:py-32">
-          <Chapter index="01" kicker="Why it exists" title="Three hours of copy and paste, or ten minutes of reading.">
-            Agencies lose 40 to 80 hours a month to reporting. The work is repetitive, the figures drift depending on who pulled them, and problems surface weeks after they happen.
-          </Chapter>
-          <BeforeAfter />
-        </section>
-
-        <section id="how" className="bg-wash relative scroll-mt-20 py-24 md:py-32">
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-            <Chapter index="02" kicker="How it works" title="Six stages, all of them unattended but one.">
-              On the 3rd of each month, once Google marks the previous month final, a scheduled job works through every site. It stops once, for you.
-            </Chapter>
-            <PipelineFlow />
-          </div>
-        </section>
-
-        <section id="report" className="mx-auto max-w-[1240px] scroll-mt-20 px-4 py-24 sm:px-6 md:py-32">
-          <Chapter index="03" kicker="The report" title="Eight pages a business owner will actually read.">
-            Status lights and five highlights on the first page. Search, opportunities, speed and uptime after it. Every figure is calculated the same way every month, and an appendix says exactly how.
-          </Chapter>
-          <div className="mt-14 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-            <ul className="reveal flex flex-col">
-              {[
-                ["Executive summary", "Three status lights and the month's highlights in plain English."],
-                ["Opportunities", "Keywords one push from page one, and pages that are seen but not clicked."],
-                ["Real-visitor speed", "Core Web Vitals from Chrome users, with 25-week trends."],
-                ["Reliability", "Uptime, every incident, and days until SSL and domain renewals."],
-              ].map(([t, b], i) => (
-                <li key={t} className="group grid grid-cols-[44px_1fr] border-t border-line py-5 transition-colors duration-(--duration-fast)">
-                  <span className="font-display text-title text-ink-4 italic transition-colors duration-(--duration-settle) group-hover:text-brass">{String(i + 1).padStart(2, "0")}</span>
-                  <div><p className="font-semibold text-ink">{t}</p><p className="mt-1 text-small text-ink-3">{b}</p></div>
+            <ul className="rise mt-8 flex max-w-[880px] flex-wrap justify-center gap-x-6 gap-y-2" style={{ animationDelay: "240ms" }} aria-label="At a glance">
+              {PROOF.map((p) => (
+                <li key={p.text} className="caption-1 flex items-center gap-2 text-[color:var(--lp-ink-2)]">
+                  <p.icon size={16} weight="duotone" color="var(--lp-brand)" aria-hidden />{p.text}
                 </li>
               ))}
-              <li className="border-t border-line pt-6">
-                <Link href={`/r/${row.shareToken}`} className="group inline-flex items-center gap-1.5 text-body font-semibold text-accent">
-                  Read the full sample report<ArrowUpRight size={15} className="transition-transform duration-(--duration-fast) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-                </Link>
-              </li>
             </ul>
-            <div className="reveal relative">
-              <Photo src="/images/client-reading.jpg" alt="A laptop showing bar and pie charts beside a cup of coffee" ratio="aspect-[16/11]" caption="What the client opens: a short email, the PDF, and a private link that works on a phone." sizes="(min-width: 1024px) 55vw, 100vw" />
-              <div className="absolute -top-10 -left-4 hidden w-[180px] -rotate-3 overflow-hidden rounded-[4px] shadow-sheet sm:block lg:-left-12" aria-hidden>
-                <div style={{ width: 794, transform: "scale(0.2267)", transformOrigin: "top left", height: 1123 * 0.2267 }}>
-                  <PageStackSingle input={input} />
-                </div>
+          </div>
+
+          <div
+            className="hero-visual mx-auto mt-16 max-w-[1120px]"
+            role="img"
+            aria-label="The review screen: two pages of a client's October report beside the review panel, with the findings, the account manager's note and the Approve button."
+          >
+            {/* Phones get a narrower composition (one page and the panel) so the shot stays legible. */}
+            <FitToWidth width={shotWidth(1)} height={SHOT_H} className="sm:hidden">
+              <div className="settle">
+                <ProductShot pages={1} input={input} findings={row.report.findings} contact={row.client.contact.name} />
               </div>
-            </div>
+            </FitToWidth>
+            <FitToWidth width={shotWidth(2)} height={SHOT_H} className="hidden sm:block">
+              <div className="settle">
+                <ProductShot pages={2} input={input} findings={row.report.findings} contact={row.client.contact.name} />
+              </div>
+            </FitToWidth>
           </div>
         </section>
 
-        <section className="bg-wash py-24 md:py-32">
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-            <Chapter index="04" kicker="A month in practice" title="One client, one October, four numbers that matter." />
-            <CaseStudy facts={facts} />
-          </div>
+        <Section id="problem" labelledBy="problem-heading">
+          <SectionHead id="problem-heading" eyebrow="The problem" title="Two to four hours per client, every month">
+            Exports, screenshots, commentary and an email. With twenty clients, monthly reporting is a full working week before anyone does any actual work.
+          </SectionHead>
+          <ProblemSolution />
+        </Section>
+
+        <Section id="benefits" tone="surface" labelledBy="benefits-heading">
+          <SectionHead id="benefits-heading" eyebrow="What you get" title="Everything a client asks about, on one report">
+            Eight branded pages every month: search, opportunities, speed, uptime and next steps. The visuals below use the demo agency&apos;s sample data.
+          </SectionHead>
+          <Benefits report={row.report} brandInput={brandInput} />
+        </Section>
+
+        <section aria-label="In short" className="px-4 py-24 md:px-6 md:py-24">
+          <TaglineReveal lines={["Every figure checked.", "Every finding in plain English.", "Every report approved by you."]} />
         </section>
 
-        <section id="trust" className="mx-auto max-w-[1240px] scroll-mt-20 px-4 py-24 sm:px-6 md:py-32">
-          <Chapter index="05" kicker="Reliability" title="The details real agency tools are built on." />
-          <Trust />
-        </section>
+        <Section id="how" tone="surface" labelledBy="how-heading">
+          <SectionHead id="how-heading" eyebrow="How it works" title="Set up once. Approve once a month.">
+            About five minutes per client to set up. After that, the only regular step is yours: reading and approving.
+          </SectionHead>
+          <HowItWorks />
+        </Section>
 
-        <section id="cost" className="mx-auto max-w-[1240px] scroll-mt-20 px-4 pb-24 sm:px-6 md:pb-32">
-          <Chapter index="06" kicker="Cost" title="£0 a month, up to about fifty sites.">
-            Each part runs where its free tier fits best: frequent checks on Cloudflare&apos;s edge, monthly rendering on GitHub&apos;s runners, the dashboard as an ordinary web app.
-          </Chapter>
-          <Stack />
-        </section>
+        <Section id="proof" labelledBy="proof-heading">
+          <SectionHead id="proof-heading" eyebrow="Why trust it" title="Built so you can stand behind every report">
+            These are the rules the product follows when nobody is watching, and each one is covered by automated tests.
+          </SectionHead>
+          <Proof finding={finding} sampleHref={`/r/${row.shareToken}`} />
+        </Section>
 
-        <div className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6"><FinalCta /></div>
+        <Section id="faq" tone="surface" labelledBy="faq-heading">
+          <SectionHead id="faq-heading" eyebrow="FAQ" title="Questions agencies ask first" />
+          <Faq />
+        </Section>
+
+        <section aria-labelledby="cta-heading" className="px-4 py-16 md:px-6 md:py-24">
+          <FinalCta />
+        </section>
       </main>
-      <footer className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 border-t border-line px-4 py-8 text-small text-ink-3 sm:flex-row sm:items-center sm:px-6">
-        <Logo />
-        <p>Demo data is fictional · Photography CC0 via Openverse</p>
+
+      <footer className="px-4 pb-12 md:px-6">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-6 rounded-3xl bg-[color:var(--lp-surface)] p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <div>
+            <Brand />
+            <p className="caption-5 mt-2 text-[color:var(--lp-ink-3)]">Monthly client reports for web agencies. Demo data is fictional.</p>
+          </div>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-6">
+              <li><Link href="/privacy" className="nav-link caption-1">Privacy</Link></li>
+              <li><Link href="/terms" className="nav-link caption-1">Terms</Link></li>
+              <li><Link href="/sign-in" className="nav-link caption-1">Sign in</Link></li>
+            </ul>
+          </nav>
+        </div>
       </footer>
     </div>
   );
-}
-
-function PageStackSingle({ input }: { input: Parameters<typeof ReportDocument>[0] }) {
-  return <ReportDocument {...input} only={0} />;
 }
