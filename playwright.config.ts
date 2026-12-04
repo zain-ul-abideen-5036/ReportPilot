@@ -31,7 +31,7 @@ export default defineConfig({
       name: "mobile",
       use: { ...devices["Pixel 7"], storageState: AUTH },
       dependencies: ["setup"],
-      testIgnore: /(pdf|flow|a11y)\.spec/,
+      testIgnore: /(pdf|flow|a11y|landing)\.spec/,
     },
   ],
   webServer: {

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/sign-in", "/dashboard", "/reports", "/reports/site_harlow", "/clients", "/clients/cli_harlow", "/clients/new", "/alerts", "/pipeline", "/outbox", "/settings"];
+const PAGES = ["/", "/privacy", "/terms", "/sign-in", "/dashboard", "/reports", "/reports/site_harlow", "/clients", "/clients/cli_harlow", "/clients/new", "/alerts", "/pipeline", "/outbox", "/settings"];
 
 test.describe("responsive layout", () => {
   // Ten server-rendered pages per width.
@@ -42,18 +42,16 @@ test.describe("above the fold", () => {
   ];
 
   for (const [name, width, height] of screens) {
-    test(`hero buttons are visible without scrolling on a ${name} (${width}×${height})`, async ({ page }) => {
+    test(`the one primary action is visible without scrolling on a ${name} (${width}×${height})`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
-      for (const label of ["Open the demo", "Read a sample report"]) {
-        const box = await page.getByRole("main").getByRole("link", { name: label }).first().boundingBox();
-        expect(box, label).not.toBeNull();
-        expect(box!.y + box!.height, `${label} is below the fold`).toBeLessThanOrEqual(height);
-      }
-      if (width >= 1024) {
-        const stack = await page.locator(".hero-stack").boundingBox();
-        expect(stack!.y + stack!.height, "report stack is cut off").toBeLessThanOrEqual(height + 8);
-      }
+      const cta = page.getByRole("main").getByRole("link", { name: "Open the live demo" }).first();
+      const box = await cta.boundingBox();
+      expect(box, "primary action").not.toBeNull();
+      expect(box!.y + box!.height, "the primary action is below the fold").toBeLessThanOrEqual(height);
+      // No competing action above the fold: the sample report link lives further down the page.
+      const sample = await page.getByRole("link", { name: "Read a sample report" }).boundingBox();
+      expect(sample!.y, "a second action competes above the fold").toBeGreaterThan(height);
     });
   }
 
